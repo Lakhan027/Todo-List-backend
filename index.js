@@ -6,29 +6,33 @@ dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 
-// Allowed origins (local + deployed frontend)
+// Allowed origins (local + deployed frontends)
 const allowedOrigins = [
   'http://localhost:3000',
-  'https://todo-list-frontend-guhm.vercel.app' // replace with your Vercel frontend URL
+  'http://localhost:5173', // for Vite dev server
+  'https://todo-list-frontend-guhm.vercel.app',
+  'https://todo-list-frontend-sage.vercel.app', // correct deployed frontend
 ];
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin;
 
-  // Add dynamic CORS headers
-  if (allowedOrigins.includes(origin)) {
+  // ✅ Dynamic CORS headers
+  if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
+
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
 
-  // Handle preflight request
+  // ✅ Handle preflight request
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     return res.end();
   }
 
+  // Default response content type
   res.setHeader('Content-Type', 'application/json');
 
   // Auth routes
@@ -49,3 +53,4 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
+
